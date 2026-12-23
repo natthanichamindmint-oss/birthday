@@ -15,38 +15,55 @@
   }
 
   body {
-    background: radial-gradient(circle at center, #1b1829 0%, #09080d 100%);
+    background: radial-gradient(circle at center, #1c192b 0%, #08070c 100%);
     color: #fff;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 32px;
+    gap: 28px;
     padding: 20px;
     overflow: hidden;
     font-family: 'Prompt', sans-serif;
-    perspective: 950px;
+    perspective: 850px;
     user-select: none;
   }
 
-  /* กล่องหน้าต่าง Code Editor ที่ขยับเปลี่ยนมุมอัตโนมัติอย่างนุ่มนวล */
+  /* กล่องหน้าต่าง Code Editor ซูมเข้า-ออกและเอียงสมูทๆ แบบต่อเนื่อง */
   .editor-window {
     width: 96%;
     max-width: 720px;
-    background: rgba(20, 19, 31, 0.9);
-    backdrop-filter: blur(12px);
+    background: rgba(20, 19, 31, 0.92);
+    backdrop-filter: blur(14px);
     border-radius: 16px;
     border: 1px solid rgba(255, 182, 193, 0.25);
-    box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 179, 198, 0.14);
+    box-shadow: 0 35px 80px rgba(0, 0, 0, 0.85), 0 0 60px rgba(255, 179, 198, 0.15);
     transform-style: preserve-3d;
-    transform: rotateX(14deg) rotateY(-10deg) rotateZ(-4deg) scale(1);
-    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.9s ease;
+    /* ตั้งจุดหมุนค่อนไปทางด้านบน เพื่อให้ซูมใกล้ตัวหนังสือแต่ยังเห็นกรอบด้านบนเสมอ */
+    transform-origin: 50% 35%;
+    animation: smoothCinema 14s ease-in-out infinite;
     overflow: hidden;
   }
 
+  /* การเคลื่อนไหวแบบสมูทสุดๆ ค่อยๆ ซูมเข้าใกล้ตัวหนังสือและเอียงเบาๆ */
+  @keyframes smoothCinema {
+    0% {
+      transform: rotateX(15deg) rotateY(-10deg) rotateZ(-4deg) scale(1.02) translateY(0px);
+    }
+    35% {
+      transform: rotateX(12deg) rotateY(-4deg) rotateZ(-1.5deg) scale(1.13) translateY(8px);
+    }
+    70% {
+      transform: rotateX(14deg) rotateY(7deg) rotateZ(2.5deg) scale(1.15) translateY(10px);
+    }
+    100% {
+      transform: rotateX(15deg) rotateY(-10deg) rotateZ(-4deg) scale(1.02) translateY(0px);
+    }
+  }
+
   .title-bar {
-    background: rgba(14, 13, 22, 0.95);
+    background: rgba(14, 13, 22, 0.96);
     padding: 12px 18px;
     display: flex;
     align-items: center;
@@ -97,11 +114,11 @@
   }
 
   .code-area {
-    padding: 24px 24px 48px 24px;
+    padding: 20px 24px 46px 24px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    min-height: 280px;
+    min-height: 250px;
     position: relative;
   }
 
@@ -111,7 +128,7 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 70px;
+    height: 55px;
     background: linear-gradient(to bottom, rgba(20, 19, 31, 0.95) 0%, transparent 100%);
     z-index: 2;
     pointer-events: none;
@@ -120,31 +137,31 @@
   .history-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 12px;
   }
 
   .history-row {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 18px;
     opacity: 0.35;
-    transition: all 0.4s ease;
+    transition: opacity 0.6s ease, transform 0.6s ease;
   }
 
-  .history-row:nth-last-child(2) { opacity: 0.22; }
-  .history-row:nth-last-child(3) { opacity: 0.12; }
+  .history-row:nth-last-child(2) { opacity: 0.20; }
+  .history-row:nth-last-child(3) { opacity: 0.10; }
   .history-row:nth-last-child(n+4) { display: none; }
 
   .history-num {
     font-family: 'Fira Code', monospace;
-    font-size: 16px;
+    font-size: 15px;
     color: #5c5475;
-    min-width: 26px;
+    min-width: 24px;
   }
 
   .history-text {
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 500;
     color: #d8c8e8;
   }
@@ -152,11 +169,11 @@
   .current-row {
     display: flex;
     align-items: center;
-    gap: 20px;
-    background: rgba(255, 179, 198, 0.05);
-    padding: 10px 14px;
-    margin: 0 -14px;
-    border-radius: 10px;
+    gap: 18px;
+    background: rgba(255, 179, 198, 0.06);
+    padding: 12px 16px;
+    margin: 0 -16px;
+    border-radius: 12px;
     border-left: 3px solid #ffb3c6;
   }
 
@@ -165,12 +182,12 @@
     font-size: 18px;
     font-weight: 600;
     color: #ffb3c6;
-    min-width: 26px;
+    min-width: 24px;
   }
 
   .lyric-wrapper {
     position: relative;
-    font-size: 30px;
+    font-size: 32px;
     font-weight: 600;
     letter-spacing: 0.5px;
     line-height: 1.35;
@@ -178,13 +195,13 @@
 
   .lyric-text {
     color: #ffd6e0;
-    text-shadow: 0 0 15px rgba(255, 179, 198, 0.7), 0 0 30px rgba(189, 178, 255, 0.5);
+    text-shadow: 0 0 16px rgba(255, 179, 198, 0.75), 0 0 32px rgba(189, 178, 255, 0.5);
   }
 
   .cursor {
     display: inline-block;
     width: 3px;
-    height: 32px;
+    height: 34px;
     background-color: #ffb3c6;
     box-shadow: 0 0 12px #ffb3c6;
     vertical-align: middle;
@@ -198,7 +215,7 @@
     top: 100%;
     left: 0;
     transform: scaleY(-1);
-    opacity: 0.2;
+    opacity: 0.22;
     color: #ffd6e0;
     filter: blur(1.8px);
     mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, transparent 75%);
@@ -232,17 +249,17 @@
   }
 
   @media (max-width: 600px) {
-    .code-area { min-height: 230px; padding: 20px 18px 40px 18px; }
-    .history-text { font-size: 17px; }
-    .lyric-wrapper { font-size: 21px; }
-    .cursor { height: 22px; }
-    .history-row, .current-row { gap: 14px; }
+    .code-area { min-height: 210px; padding: 18px 16px 38px 16px; }
+    .history-text { font-size: 16px; }
+    .lyric-wrapper { font-size: 22px; }
+    .cursor { height: 24px; }
+    .history-row, .current-row { gap: 12px; }
   }
 </style>
 </head>
 <body>
 
-  <div class="editor-window" id="editorWindow">
+  <div class="editor-window">
     <div class="title-bar">
       <div class="dots">
         <span class="dot red"></span>
@@ -277,24 +294,11 @@
 
 <script>
   const player = new Audio("song.mp3");
-  const editorWindow = document.getElementById("editorWindow");
   const historyList = document.getElementById("historyList");
   const lyricDisplay = document.getElementById("lyricDisplay");
   const reflectionDisplay = document.getElementById("reflectionDisplay");
   const lineNum = document.getElementById("lineNum");
   const playBtn = document.getElementById("playBtn");
-
-  // มุมเอียง 3 มิติ 8 แบบ ที่จะสลับเปลี่ยนอัตโนมัติทุกครั้งที่ขึ้นท่อนใหม่
-  const cameraAngles = [
-    "rotateX(16deg) rotateY(-12deg) rotateZ(-5deg) scale(1.02)",
-    "rotateX(12deg) rotateY(10deg) rotateZ(4deg) scale(1.03)",
-    "rotateX(18deg) rotateY(-8deg) rotateZ(-3deg) scale(1.01)",
-    "rotateX(10deg) rotateY(12deg) rotateZ(5deg) scale(1.04)",
-    "rotateX(16deg) rotateY(-14deg) rotateZ(-6deg) scale(1.02)",
-    "rotateX(14deg) rotateY(8deg) rotateZ(3deg) scale(1.03)",
-    "rotateX(19deg) rotateY(-10deg) rotateZ(-4deg) scale(1.02)",
-    "rotateX(8deg) rotateY(0deg) rotateZ(0deg) scale(1.05)"
-  ];
 
   const lyricsData = [
     { time: 0.0,  line: "01", text: "ยิ้มเธอละมุนจนหัวใจต้องหวั่นไหว", speed: 65 },
@@ -345,9 +349,6 @@
         }
         currentIndex = i;
         lineNum.textContent = lyricsData[i].line;
-        
-        // สั่งให้กล่องโค้ดเอียงเปลี่ยนมุมอัตโนมัติตามท่อนร้อง
-        editorWindow.style.transform = cameraAngles[i % cameraAngles.length];
         typeText(lyricsData[i].text, lyricsData[i].speed);
       }
     }
