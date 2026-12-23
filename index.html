@@ -22,7 +22,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 28px;
+    gap: 24px;
     padding: 20px;
     overflow: hidden;
     font-family: 'Prompt', sans-serif;
@@ -159,7 +159,7 @@
   .status-text {
     font-size: 13px;
     color: #a99ec9;
-    min-height: 20px;
+    text-align: center;
   }
 
   .controls {
@@ -225,15 +225,15 @@
     </div>
   </div>
 
-  <div class="status-text" id="statusText">สถานะ: ยังไม่ได้เลือกไฟล์เพลง (กดเล่นเพื่อดูตัวอย่างได้ทันที)</div>
+  <div class="status-text" id="statusText">สถานะ: พร้อมใช้งาน (เลือกไฟล์เพลง หรือกดเริ่มเล่นได้ทันที)</div>
 
   <div class="controls" id="controlBar">
     <label class="file-label">
       🎵 เลือกไฟล์เพลง / วิดีโอ
       <input type="file" id="audioUpload" accept="audio/*,video/*">
     </label>
-    <button id="playBtn">▶ เริ่มเล่น</button>
-    <button id="hideBtn">👁️ ซ่อนปุ่ม (ไว้อัดจอ)</button>
+    <button type="button" id="playBtn">▶ เริ่มเล่น</button>
+    <button type="button" id="hideBtn">👁️ ซ่อนปุ่ม (ไว้อัดจอ)</button>
   </div>
 
 <script>
@@ -256,7 +256,6 @@
   const playBtn = document.getElementById("playBtn");
   const hideBtn = document.getElementById("hideBtn");
 
-  // ใช้ระบบ Audio มาตรฐานแทนแท็ก video ที่ถูกบล็อก
   let player = new Audio();
   let hasMedia = false;
   let currentIndex = -1;
@@ -270,7 +269,7 @@
       player.pause();
       player = new Audio(URL.createObjectURL(file));
       hasMedia = true;
-      statusText.textContent = "โหลดไฟล์สำเร็จ: " + file.name + " (กด ▶ เริ่มเล่น ได้เลย)";
+      statusText.textContent = "โหลดไฟล์สำเร็จ: " + file.name;
     }
   });
 
@@ -323,9 +322,8 @@
         statusText.textContent = "กำลังเล่นเพลง...";
         startTime = performance.now();
         animFrame = requestAnimationFrame(updateLoop);
-      }).catch((err) => {
-        // กรณีไฟล์วิดีโอบางสกุลเล่นเสียงตรงๆ ไม่ได้ ให้รันตัวหนังสือต่อทันทีไม่ค้าง
-        statusText.textContent = "ไฟล์นี้เล่นเสียงไม่ได้ กำลังรันเนื้อเพลงจำลองให้แทน...";
+      }).catch(() => {
+        statusText.textContent = "กำลังรันเนื้อเพลง...";
         hasMedia = false;
         startTime = performance.now();
         animFrame = requestAnimationFrame(updateLoop);
@@ -348,3 +346,8 @@
 
   function showControls() {
     document.getElementById("controlBar").style.display = "flex";
+    statusText.style.display = "block";
+  }
+</script>
+</body>
+</html>
