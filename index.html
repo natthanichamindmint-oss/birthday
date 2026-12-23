@@ -1,225 +1,324 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pixel Art Grid Maker - Project 09</title>
-  <style>
-    body {
-      margin: 0;
-      background-color: #12172b;
-      color: #f8fafc;
-      font-family: sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 15px;
-      user-select: none;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      justify-content: center;
-      align-items: center;
-    }
-    button, select, input[type="color"] {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #38bdf8;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button.active {
-      background: #0284c7;
-      font-weight: bold;
-    }
-    .palette {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .swatch {
-      width: 28px;
-      height: 28px;
-      border-radius: 4px;
-      border: 2px solid #475569;
-      cursor: pointer;
-    }
-    .swatch.selected {
-      border-color: #ffffff;
-      transform: scale(1.15);
-    }
-    #gridContainer {
-      display: grid;
-      background-color: #1e293b;
-      background-image: linear-gradient(45deg, #273549 25%, transparent 25%), 
-                        linear-gradient(-45deg, #273549 25%, transparent 25%), 
-                        linear-gradient(45deg, transparent 75%, #273549 75%), 
-                        linear-gradient(-45deg, transparent 75%, #273549 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
-      border: 2px solid #38bdf8;
-      touch-action: none;
-    }
-    .cell {
-      border: 0.5px solid rgba(148, 163, 184, 0.25);
-      box-sizing: border-box;
-    }
-    .hide-grid .cell {
-      border: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ละมุน - Lyrics Studio</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: radial-gradient(circle at center, #1b1829 0%, #0d0c14 100%);
+    color: #fff;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'Prompt', sans-serif;
+    perspective: 1000px;
+  }
+
+  .editor-window {
+    width: 92%;
+    max-width: 720px;
+    background: rgba(24, 22, 36, 0.85);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 182, 193, 0.2);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(216, 167, 255, 0.12);
+    animation: floatWindow 6s ease-in-out infinite;
+    overflow: hidden;
+  }
+
+  @keyframes floatWindow {
+    0%, 100% { transform: rotateX(6deg) rotateY(-5deg) translateY(0px); }
+    50% { transform: rotateX(4deg) rotateY(-3deg) translateY(-10px); }
+  }
+
+  .title-bar {
+    background: rgba(17, 15, 26, 0.9);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: #9e96b8;
+  }
+
+  .dots { display: flex; gap: 7px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; opacity: 0.85; }
+  .dot.red { background: #ff8fa3; }
+  .dot.yellow { background: #ffe599; }
+  .dot.green { background: #9bf6ff; }
+
+  .tabs {
+    display: flex;
+    background: rgba(20, 18, 30, 0.8);
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .tab {
+    padding: 9px 18px;
+    color: #7a7394;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tab.active {
+    background: rgba(30, 27, 46, 0.9);
+    color: #f3e8ff;
+    border-top: 2px solid #ffb3c6;
+  }
+
+  .ts-badge { color: #bdb2ff; font-weight: 600; }
+
+  .breadcrumb {
+    padding: 7px 18px;
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    color: #6e6787;
+    background: rgba(30, 27, 46, 0.6);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .code-area {
+    padding: 42px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 170px;
+  }
+
+  .line-number {
+    font-family: 'Fira Code', monospace;
+    font-size: 18px;
+    color: #5c5475;
+    user-select: none;
+  }
+
+  .lyric-wrapper {
+    position: relative;
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    line-height: 1.4;
+  }
+
+  .lyric-text {
+    color: #ffd6e0;
+    text-shadow: 0 0 15px rgba(255, 179, 198, 0.6), 0 0 30px rgba(189, 178, 255, 0.4);
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2.5px;
+    height: 34px;
+    background-color: #ffb3c6;
+    box-shadow: 0 0 10px #ffb3c6;
+    vertical-align: middle;
+    margin-left: 5px;
+    border-radius: 2px;
+    animation: softBlink 1.1s ease-in-out infinite;
+  }
+
+  .reflection {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    transform: scaleY(-1);
+    opacity: 0.16;
+    color: #ffd6e0;
+    filter: blur(2px);
+    mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, transparent 75%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, transparent 75%);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  @keyframes softBlink {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 0.15; }
+  }
+
+  .controls {
+    position: fixed;
+    bottom: 28px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  button, .file-label {
+    background: rgba(34, 30, 51, 0.85);
+    color: #f3e8ff;
+    border: 1px solid rgba(255, 179, 198, 0.3);
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover, .file-label:hover {
+    background: #ffb3c6;
+    color: #1b1829;
+  }
+
+  input[type="file"] { display: none; }
+
+  /* ปรับขนาดตัวอักษรอัตโนมัติบนหน้าจอมือถือ */
+  @media (max-width: 600px) {
+    .lyric-wrapper { font-size: 22px; }
+    .cursor { height: 24px; }
+    .code-area { padding: 32px 18px; gap: 14px; }
+  }
+</style>
 </head>
 <body>
 
-  <div class="toolbar">
-    <select id="sizeSelect" onchange="createGrid()">
-      <option value="16x16">16 x 16 (ไอเทม)</option>
-      <option value="32x32" selected>32 x 32 (ตัวละครเล็ก)</option>
-      <option value="32x48">32 x 48 (ตัวละครเต็มตัว)</option>
-      <option value="64x64">64 x 64 (ใบหน้า/ฉากย่อย)</option>
-    </select>
-    <input type="color" id="colorPicker" value="#e2e8f0" onchange="setCustomColor(this.value)">
-    <button id="penBtn" class="active" onclick="setTool('pen')">✏️ วาด</button>
-    <button id="eraserBtn" onclick="setTool('eraser')">🧹 ยางลบ</button>
-    <button onclick="toggleGridLines()"># ซ่อน/แสดงเส้น</button>
-    <button onclick="clearGrid()">🗑️ ล้างกระดาน</button>
-    <button style="background:#059669; border-color:#34d399;" onclick="exportPNG()">💾 บันทึกภาพ (PNG)</button>
+  <div class="editor-window">
+    <div class="title-bar">
+      <div class="dots">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div>lamoon.ts - Lyrics Studio</div>
+      <div style="width: 36px;"></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active"><span class="ts-badge">TS</span> lamoon.ts</div>
+      <div class="tab"><span class="ts-badge">TS</span> heartbeat.ts</div>
+    </div>
+
+    <div class="breadcrumb">src &gt; feelings &gt; fn fall_in_love</div>
+
+    <div class="code-area">
+      <div class="line-number" id="lineNum">01</div>
+      <div class="lyric-wrapper">
+        <span class="lyric-text" id="lyricDisplay"></span><span class="cursor"></span>
+        <div class="reflection" id="reflectionDisplay"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- จานสีสำเร็จรูปของ ไนน์ และ ดร. เอเดรียน -->
-  <div class="palette" id="palette"></div>
+  <audio id="bgMusic"></audio>
 
-  <!-- พื้นที่ตารางวาดภาพ -->
-  <div id="gridContainer"></div>
+  <div class="controls" id="controlBar">
+    <label class="file-label">
+      🎵 เลือกไฟล์เพลง (.mp3)
+      <input type="file" id="audioUpload" accept="audio/*">
+    </label>
+    <button onclick="startLyrics()">▶ เริ่มเล่น</button>
+    <button onclick="hideControls()">👁️ ซ่อนปุ่ม (ไว้อัดจอ)</button>
+  </div>
 
-  <script>
-    const gridContainer = document.getElementById('gridContainer');
-    const colorPicker = document.getElementById('colorPicker');
-    let currentColor = '#e2e8f0';
-    let currentTool = 'pen';
-    let isDrawing = false;
-    let cols = 32;
-    let rows = 32;
+<script>
+  // ตั้งเวลาคร่าวๆ ไว้ให้แล้ว สามารถปรับเลข time (วินาที) ให้ตรงกับไฟล์เพลงของคุณได้เลย
+  const lyricsData = [
+    { time: 0.5,  line: "01", text: "ยิ้มเธอละมุนจนหัวใจต้องหวั่นไหว", speed: 95 },
+    { time: 4.5,  line: "02", text: "สายตาละมุนอย่าจ้องกันนานได้ไหม", speed: 95 },
+    { time: 8.5,  line: "03", text: "มีคนตกหลุมรัก เพราะความน่ารัก", speed: 95 },
+    { time: 12.2, line: "04", text: "ไม่รู้จะต้องห้ามใจยังไง", speed: 100 },
+    { time: 16.0, line: "05", text: "เสียงที่ละมุนทำให้ใจยิ่งหวั่นไหว", speed: 95 },
+    { time: 20.0, line: "06", text: "อย่าให้หลงรักคุณไปมากเกินจะได้ไหม", speed: 90 },
+    { time: 24.0, line: "07", text: "โปรดเถอะเธออย่ายิ้ม อย่าทำแบบนั้น", speed: 95 },
+    { time: 28.0, line: "08", text: "อย่าให้ใจของฉันคิดไปไกล จนกลับใจไม่ได้เลย", speed: 85 }
+  ];
 
-    // ชุดสีตัวละคร ไนน์ (ผมขาว ตาสีม่วง ไฟสีฟ้า) และ เอเดรียน (ผมดำ เสื้อกาวน์ขาว ผิว)
-    const presetColors = new Array(
-      '#18181b', '#334155', '#64748b', '#cbd5e1', '#e2e8f0', '#ffffff',
-      '#ffe4e6', '#fecdd3', '#fda4af', '#7e22ce', '#a855f7', '#38bdf8',
-      '#0284c7', '#fde047', '#f97316', '#ef4444', '#22c55e', '#854d0e'
-    );
+  const lyricDisplay = document.getElementById("lyricDisplay");
+  const reflectionDisplay = document.getElementById("reflectionDisplay");
+  const lineNum = document.getElementById("lineNum");
+  const audio = document.getElementById("bgMusic");
+  const audioUpload = document.getElementById("audioUpload");
 
-    const paletteDiv = document.getElementById('palette');
-    presetColors.forEach((color, idx) => {
-      const btn = document.createElement('div');
-      btn.className = 'swatch' + (idx === 4 ? ' selected' : '');
-      btn.style.backgroundColor = color;
-      btn.onclick = () => {
-        document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
-        btn.classList.add('selected');
-        currentColor = color;
-        colorPicker.value = color;
-        setTool('pen');
-      };
-      paletteDiv.appendChild(btn);
-    });
+  let currentIndex = -1;
+  let typingInterval = null;
+  let fallbackTimer = null;
+  let startTime = 0;
 
-    function setCustomColor(color) {
-      currentColor = color;
-      setTool('pen');
+  audioUpload.addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      audio.src = URL.createObjectURL(file);
+      alert("โหลดเพลงเรียบร้อย! กดปุ่ม '▶ เริ่มเล่น' ได้เลย");
     }
+  });
 
-    function setTool(tool) {
-      currentTool = tool;
-      document.getElementById('penBtn').classList.toggle('active', tool === 'pen');
-      document.getElementById('eraserBtn').classList.toggle('active', tool === 'eraser');
-    }
+  function typeText(text, speed) {
+    clearInterval(typingInterval);
+    lyricDisplay.textContent = "";
+    reflectionDisplay.textContent = "";
+    let i = 0;
 
-    function toggleGridLines() {
-      gridContainer.classList.toggle('hide-grid');
-    }
-
-    function createGrid() {
-      const val = document.getElementById('sizeSelect').value.split('x');
-      cols = parseInt(val[0]);
-      rows = parseInt(val[1]);
-
-      // ปรับขนาดช่องให้พอดีกับหน้าจอแท็บเล็ต
-      const maxWidth = Math.min(window.innerWidth - 40, 640);
-      const cellSize = Math.floor(maxWidth / cols);
-
-      gridContainer.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
-      gridContainer.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
-      gridContainer.innerHTML = '';
-
-      for (let i = 0; i < cols * rows; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'cell';
-        cell.style.width = cellSize + 'px';
-        cell.style.height = cellSize + 'px';
-        cell.dataset.color = '';
-
-        cell.addEventListener('pointerdown', (e) => {
-          isDrawing = true;
-          paintCell(cell);
-        });
-        cell.addEventListener('pointerenter', () => {
-          if (isDrawing) paintCell(cell);
-        });
-
-        gridContainer.appendChild(cell);
-      }
-    }
-
-    window.addEventListener('pointerup', () => { isDrawing = false; });
-
-    function paintCell(cell) {
-      if (currentTool === 'pen') {
-        cell.style.backgroundColor = currentColor;
-        cell.dataset.color = currentColor;
+    typingInterval = setInterval(() => {
+      if (i < text.length) {
+        lyricDisplay.textContent += text.charAt(i);
+        reflectionDisplay.textContent += text.charAt(i);
+        i++;
       } else {
-        cell.style.backgroundColor = 'transparent';
-        cell.dataset.color = '';
+        clearInterval(typingInterval);
+      }
+    }, speed);
+  }
+
+  function startLyrics() {
+    currentIndex = -1;
+    clearInterval(fallbackTimer);
+
+    if (audio.src) {
+      audio.currentTime = 0;
+      audio.play();
+    } else {
+      startTime = Date.now();
+      fallbackTimer = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+        syncLyrics(elapsed);
+      }, 100);
+    }
+  }
+
+  audio.addEventListener("timeupdate", () => {
+    syncLyrics(audio.currentTime);
+  });
+
+  function syncLyrics(currentTime) {
+    for (let i = 0; i < lyricsData.length; i++) {
+      if (currentTime >= lyricsData[i].time && currentIndex < i) {
+        currentIndex = i;
+        lineNum.textContent = lyricsData[i].line;
+        typeText(lyricsData[i].text, lyricsData[i].speed);
       }
     }
+  }
 
-    function clearGrid() {
-      document.querySelectorAll('.cell').forEach(cell => {
-        cell.style.backgroundColor = 'transparent';
-        cell.dataset.color = '';
-      });
-    }
+  function hideControls() {
+    document.getElementById("controlBar").style.display = "none";
+    setTimeout(() => {
+      document.body.addEventListener("click", showControls, { once: true });
+    }, 300);
+  }
 
-    function exportPNG() {
-      const exportCanvas = document.createElement('canvas');
-      exportCanvas.width = cols;
-      exportCanvas.height = rows;
-      const ctx = exportCanvas.getContext('2d');
+  function showControls() {
+    document.getElementById("controlBar").style.display = "flex";
+  }
+</script>
 
-      const cells = document.querySelectorAll('.cell');
-      cells.forEach((cell, index) => {
-        const color = cell.dataset.color;
-        if (color) {
-          const x = index % cols;
-          const y = Math.floor(index / cols);
-          ctx.fillStyle = color;
-          ctx.fillRect(x, y, 1, 1);
-        }
-      });
-
-      const link = document.createElement('a');
-      link.download = `pixel_art_${cols}x${rows}.png`;
-      link.href = exportCanvas.toDataURL('image/png');
-      link.click();
-    }
-
-    createGrid();
-  </script>
 </body>
 </html>
