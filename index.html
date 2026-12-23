@@ -15,7 +15,7 @@
   }
 
   body {
-    background: radial-gradient(circle at center, #1b1829 0%, #0d0c14 100%);
+    background: radial-gradient(circle at center, #1b1829 0%, #09080d 100%);
     color: #fff;
     min-height: 100vh;
     display: flex;
@@ -26,28 +26,37 @@
     padding: 20px;
     overflow: hidden;
     font-family: 'Prompt', sans-serif;
-    perspective: 1000px;
+    perspective: 950px;
+    user-select: none;
   }
 
+  /* กล่องหน้าต่าง Code Editor เอียง 3D ชัดๆ แบบในคลิป */
   .editor-window {
-    width: 95%;
+    width: 96%;
     max-width: 720px;
-    background: rgba(24, 22, 36, 0.85);
+    background: rgba(20, 19, 31, 0.9);
     backdrop-filter: blur(12px);
     border-radius: 16px;
     border: 1px solid rgba(255, 182, 193, 0.25);
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(255, 179, 198, 0.15);
-    animation: floatWindow 6s ease-in-out infinite;
+    box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 179, 198, 0.12);
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease-out;
+    animation: cameraFloat 8s ease-in-out infinite;
     overflow: hidden;
   }
 
-  @keyframes floatWindow {
-    0%, 100% { transform: rotateX(6deg) rotateY(-5deg) translateY(0px); }
-    50% { transform: rotateX(4deg) rotateY(-3deg) translateY(-10px); }
+  /* มุมกล้องเอียงเฉียงขึ้นแบบในภาพ */
+  @keyframes cameraFloat {
+    0%, 100% { transform: rotateX(18deg) rotateY(-14deg) rotateZ(-6deg) translateY(0px); }
+    50% { transform: rotateX(14deg) rotateY(-8deg) rotateZ(-3deg) translateY(-10px); }
+  }
+
+  .editor-window.manual-tilt {
+    animation: none;
   }
 
   .title-bar {
-    background: rgba(17, 15, 26, 0.9);
+    background: rgba(14, 13, 22, 0.95);
     padding: 12px 18px;
     display: flex;
     align-items: center;
@@ -66,7 +75,7 @@
 
   .tabs {
     display: flex;
-    background: rgba(20, 18, 30, 0.8);
+    background: rgba(17, 16, 26, 0.9);
     font-family: 'Fira Code', monospace;
     font-size: 12px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -81,7 +90,7 @@
   }
 
   .tab.active {
-    background: rgba(30, 27, 46, 0.9);
+    background: rgba(26, 24, 40, 0.95);
     color: #f3e8ff;
     border-top: 2px solid #ffb3c6;
   }
@@ -93,58 +102,121 @@
     font-family: 'Fira Code', monospace;
     font-size: 11px;
     color: #6e6787;
-    background: rgba(30, 27, 46, 0.6);
+    background: rgba(26, 24, 40, 0.65);
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   }
 
+  /* พื้นที่แสดงเนื้อเพลงแบบมีประวัติเลื่อนขึ้นด้านบน */
   .code-area {
-    padding: 44px 28px;
+    padding: 24px 24px 48px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 280px;
+    position: relative;
+  }
+
+  /* ไล่เฟดจางๆ ด้านบนเหมือนในคลิป */
+  .code-area::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    background: linear-gradient(to bottom, rgba(20, 19, 31, 0.95) 0%, transparent 100%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* บรรทัดเก่าที่เลื่อนขึ้นไปด้านบน */
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .history-row {
     display: flex;
     align-items: center;
     gap: 20px;
-    min-height: 175px;
+    opacity: 0.35;
+    transform: translateY(0);
+    transition: all 0.4s ease;
+  }
+
+  .history-row:nth-last-child(2) { opacity: 0.22; }
+  .history-row:nth-last-child(3) { opacity: 0.12; }
+  .history-row:nth-last-child(n+4) { display: none; }
+
+  .history-num {
+    font-family: 'Fira Code', monospace;
+    font-size: 16px;
+    color: #5c5475;
+    min-width: 26px;
+  }
+
+  .history-text {
+    font-size: 24px;
+    font-weight: 500;
+    color: #d8c8e8;
+  }
+
+  /* บรรทัดปัจจุบัน (สว่าง + เรืองแสง + เงาสะท้อน) */
+  .current-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: rgba(255, 179, 198, 0.05);
+    padding: 10px 14px;
+    margin: 0 -14px;
+    border-radius: 10px;
+    border-left: 3px solid #ffb3c6;
   }
 
   .line-number {
     font-family: 'Fira Code', monospace;
     font-size: 18px;
-    color: #5c5475;
-    user-select: none;
+    font-weight: 600;
+    color: #ffb3c6;
+    min-width: 26px;
   }
 
   .lyric-wrapper {
     position: relative;
-    font-size: 32px;
-    font-weight: 500;
+    font-size: 30px;
+    font-weight: 600;
     letter-spacing: 0.5px;
-    line-height: 1.4;
+    line-height: 1.35;
   }
 
   .lyric-text {
     color: #ffd6e0;
-    text-shadow: 0 0 15px rgba(255, 179, 198, 0.6), 0 0 30px rgba(189, 178, 255, 0.4);
+    text-shadow: 0 0 15px rgba(255, 179, 198, 0.7), 0 0 30px rgba(189, 178, 255, 0.5);
   }
 
   .cursor {
     display: inline-block;
-    width: 2.5px;
-    height: 34px;
+    width: 3px;
+    height: 32px;
     background-color: #ffb3c6;
-    box-shadow: 0 0 10px #ffb3c6;
+    box-shadow: 0 0 12px #ffb3c6;
     vertical-align: middle;
     margin-left: 5px;
     border-radius: 2px;
-    animation: softBlink 1.1s ease-in-out infinite;
+    animation: softBlink 0.9s ease-in-out infinite;
   }
 
+  /* เงาสะท้อนกลับหัวใต้บรรทัดปัจจุบัน */
   .reflection {
     position: absolute;
     top: 100%;
     left: 0;
     transform: scaleY(-1);
-    opacity: 0.16;
+    opacity: 0.2;
     color: #ffd6e0;
-    filter: blur(2px);
+    filter: blur(1.8px);
     mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, transparent 75%);
     -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, transparent 75%);
     pointer-events: none;
@@ -152,7 +224,7 @@
   }
 
   @keyframes softBlink {
-    0%, 100% { opacity: 0.9; }
+    0%, 100% { opacity: 1; }
     50% { opacity: 0.15; }
   }
 
@@ -167,6 +239,7 @@
     cursor: pointer;
     box-shadow: 0 0 20px rgba(255, 179, 198, 0.2);
     transition: 0.3s;
+    z-index: 10;
   }
 
   button:hover {
@@ -175,22 +248,24 @@
   }
 
   @media (max-width: 600px) {
-    .lyric-wrapper { font-size: 22px; }
-    .cursor { height: 24px; }
-    .code-area { padding: 32px 18px; gap: 14px; }
+    .code-area { min-height: 230px; padding: 20px 18px 40px 18px; }
+    .history-text { font-size: 17px; }
+    .lyric-wrapper { font-size: 21px; }
+    .cursor { height: 22px; }
+    .history-row, .current-row { gap: 14px; }
   }
 </style>
 </head>
 <body>
 
-  <div class="editor-window">
+  <div class="editor-window" id="editorWindow">
     <div class="title-bar">
       <div class="dots">
         <span class="dot red"></span>
         <span class="dot yellow"></span>
         <span class="dot green"></span>
       </div>
-      <div>for_you.ts</div>
+      <div>for_you.ts - Lyrics Studio</div>
       <div style="width: 36px;"></div>
     </div>
 
@@ -202,10 +277,16 @@
     <div class="breadcrumb">src &gt; feelings &gt; fn thinking_of_you</div>
 
     <div class="code-area">
-      <div class="line-number" id="lineNum">01</div>
-      <div class="lyric-wrapper">
-        <span class="lyric-text" id="lyricDisplay">กดปุ่มด้านล่างเพื่อฟังเพลง ♡</span><span class="cursor"></span>
-        <div class="reflection" id="reflectionDisplay">กดปุ่มด้านล่างเพื่อฟังเพลง ♡</div>
+      <!-- พื้นที่เก็บท่อนเก่าที่เลื่อนขึ้น -->
+      <div class="history-list" id="historyList"></div>
+
+      <!-- บรรทัดปัจจุบัน -->
+      <div class="current-row">
+        <div class="line-number" id="lineNum">01</div>
+        <div class="lyric-wrapper">
+          <span class="lyric-text" id="lyricDisplay">กดปุ่มด้านล่างเพื่อฟังเพลง ♡</span><span class="cursor"></span>
+          <div class="reflection" id="reflectionDisplay">กดปุ่มด้านล่างเพื่อฟังเพลง ♡</div>
+        </div>
       </div>
     </div>
   </div>
@@ -214,8 +295,9 @@
 
 <script>
   const player = new Audio("song.mp3");
+  const editorWindow = document.getElementById("editorWindow");
+  const historyList = document.getElementById("historyList");
 
-  // ตั้งค่าเวลาตามที่คุณส่งมา (0, 4, 9, 14, 18, 22, 27, 31 วินาที)
   const lyricsData = [
     { time: 0.0,  line: "01", text: "ยิ้มเธอละมุนจนหัวใจต้องหวั่นไหว", speed: 65 },
     { time: 3.8,  line: "02", text: "สายตาละมุนอย่าจ้องกันนานได้ไหม", speed: 65 },
@@ -235,6 +317,57 @@
   let currentIndex = -1;
   let typingInterval = null;
   let animFrame = null;
+  let resetTiltTimer = null;
+
+  // ระบบเอียง 3 มิติตามนิ้วลาก / เมาส์ / เอียงมือถือ
+  function applyTilt(x, y) {
+    clearTimeout(resetTiltTimer);
+    editorWindow.classList.add("manual-tilt");
+    editorWindow.style.transform = `rotateX(${y}deg) rotateY(${x}deg) rotateZ(${x * -0.35}deg)`;
+  }
+
+  function resetTilt() {
+    resetTiltTimer = setTimeout(() => {
+      editorWindow.style.transform = "";
+      editorWindow.classList.remove("manual-tilt");
+    }, 800);
+  }
+
+  document.addEventListener("touchmove", (e) => {
+    const touch = e.touches[0];
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    const rotateY = ((touch.clientX - centerX) / centerX) * 22;
+    const rotateX = ((centerY - touch.clientY) / centerY) * 22;
+    applyTilt(rotateY, rotateX);
+  }, { passive: true });
+
+  document.addEventListener("touchend", resetTilt);
+
+  document.addEventListener("mousemove", (e) => {
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    const rotateY = ((e.clientX - centerX) / centerX) * 20;
+    const rotateX = ((centerY - e.clientY) / centerY) * 20;
+    applyTilt(rotateY, rotateX);
+  });
+
+  document.addEventListener("mouseleave", resetTilt);
+
+  window.addEventListener("deviceorientation", (e) => {
+    if (e.gamma !== null && e.beta !== null) {
+      const rotateY = Math.max(-22, Math.min(22, e.gamma * 0.5));
+      const rotateX = Math.max(-22, Math.min(22, (e.beta - 45) * 0.4));
+      applyTilt(rotateY, rotateX);
+    }
+  });
+
+  function pushToHistory(prevLine, prevText) {
+    const row = document.createElement("div");
+    row.className = "history-row";
+    row.innerHTML = '<div class="history-num">' + prevLine + '</div><div class="history-text">' + prevText + '</div>';
+    historyList.appendChild(row);
+  }
 
   function typeText(text, speed) {
     clearInterval(typingInterval);
@@ -258,6 +391,9 @@
 
     for (let i = 0; i < lyricsData.length; i++) {
       if (elapsed >= lyricsData[i].time && currentIndex < i) {
+        if (currentIndex >= 0) {
+          pushToHistory(lyricsData[currentIndex].line, lyricsData[currentIndex].text);
+        }
         currentIndex = i;
         lineNum.textContent = lyricsData[i].line;
         typeText(lyricsData[i].text, lyricsData[i].speed);
@@ -271,10 +407,15 @@
 
   playBtn.addEventListener("click", function() {
     currentIndex = -1;
+    historyList.innerHTML = "";
     cancelAnimationFrame(animFrame);
     clearInterval(typingInterval);
     lyricDisplay.textContent = "";
     reflectionDisplay.textContent = "";
+
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().catch(() => {});
+    }
 
     player.currentTime = 0;
     player.play();
