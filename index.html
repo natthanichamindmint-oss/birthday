@@ -17,17 +17,20 @@
   body {
     background: radial-gradient(circle at center, #1b1829 0%, #0d0c14 100%);
     color: #fff;
-    height: 100vh;
+    min-height: 100vh;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 28px;
+    padding: 20px;
     overflow: hidden;
     font-family: 'Prompt', sans-serif;
     perspective: 1000px;
   }
 
   .editor-window {
-    width: 92%;
+    width: 95%;
     max-width: 720px;
     background: rgba(24, 22, 36, 0.85);
     backdrop-filter: blur(12px);
@@ -153,20 +156,20 @@
     50% { opacity: 0.15; }
   }
 
+  /* ย้ายปุ่มมาอยู่ใต้กล่องหน้าต่างโดยตรง ไม่ตกขอบจอแน่นอน */
   .controls {
-    position: fixed;
-    bottom: 28px;
     display: flex;
-    gap: 10px;
+    gap: 12px;
     flex-wrap: wrap;
     justify-content: center;
+    z-index: 10;
   }
 
   button, .file-label {
-    background: rgba(34, 30, 51, 0.85);
+    background: rgba(34, 30, 51, 0.9);
     color: #f3e8ff;
-    border: 1px solid rgba(255, 179, 198, 0.3);
-    padding: 10px 20px;
+    border: 1px solid rgba(255, 179, 198, 0.4);
+    padding: 12px 22px;
     border-radius: 25px;
     font-family: 'Prompt', sans-serif;
     font-size: 14px;
@@ -181,7 +184,6 @@
 
   input[type="file"] { display: none; }
 
-  /* ปรับขนาดตัวอักษรอัตโนมัติบนหน้าจอมือถือ */
   @media (max-width: 600px) {
     .lyric-wrapper { font-size: 22px; }
     .cursor { height: 24px; }
@@ -218,19 +220,19 @@
     </div>
   </div>
 
-  <audio id="bgMusic"></audio>
+  <!-- รองรับทั้งไฟล์เสียงและไฟล์วิดีโอ (.mp3, .mp4, .m4a) -->
+  <video id="bgMusic" playsinline style="display:none;"></video>
 
   <div class="controls" id="controlBar">
     <label class="file-label">
-      🎵 เลือกไฟล์เพลง (.mp3)
-      <input type="file" id="audioUpload" accept="audio/*">
+      🎵 เลือกไฟล์เพลง / คลิปวิดีโอ
+      <input type="file" id="audioUpload" accept="audio/*,video/*">
     </label>
     <button onclick="startLyrics()">▶ เริ่มเล่น</button>
     <button onclick="hideControls()">👁️ ซ่อนปุ่ม (ไว้อัดจอ)</button>
   </div>
 
 <script>
-  // ตั้งเวลาคร่าวๆ ไว้ให้แล้ว สามารถปรับเลข time (วินาที) ให้ตรงกับไฟล์เพลงของคุณได้เลย
   const lyricsData = [
     { time: 0.5,  line: "01", text: "ยิ้มเธอละมุนจนหัวใจต้องหวั่นไหว", speed: 95 },
     { time: 4.5,  line: "02", text: "สายตาละมุนอย่าจ้องกันนานได้ไหม", speed: 95 },
@@ -257,7 +259,7 @@
     const file = e.target.files[0];
     if (file) {
       audio.src = URL.createObjectURL(file);
-      alert("โหลดเพลงเรียบร้อย! กดปุ่ม '▶ เริ่มเล่น' ได้เลย");
+      alert("โหลดไฟล์เรียบร้อย! กดปุ่ม '▶ เริ่มเล่น' ได้เลย");
     }
   });
 
