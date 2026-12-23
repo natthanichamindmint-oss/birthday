@@ -22,7 +22,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 24px;
+    gap: 20px;
     padding: 20px;
     overflow: hidden;
     font-family: 'Prompt', sans-serif;
@@ -164,7 +164,7 @@
 
   .controls {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
     justify-content: center;
     z-index: 10;
@@ -174,17 +174,36 @@
     background: rgba(34, 30, 51, 0.9);
     color: #f3e8ff;
     border: 1px solid rgba(255, 179, 198, 0.4);
-    padding: 12px 22px;
+    padding: 11px 18px;
     border-radius: 25px;
     font-family: 'Prompt', sans-serif;
     font-size: 14px;
     cursor: pointer;
-    transition: 0.3s;
+    transition: 0.2s;
   }
 
   button:hover, .file-label:hover {
     background: #ffb3c6;
     color: #1b1829;
+  }
+
+  #syncBtn {
+    border-color: #9bf6ff;
+    color: #9bf6ff;
+  }
+  #syncBtn:hover {
+    background: #9bf6ff;
+    color: #1b1829;
+  }
+
+  #tapBtn {
+    display: none;
+    background: #ff8fa3;
+    color: #1b1829;
+    font-weight: 600;
+    border: none;
+    padding: 14px 28px;
+    font-size: 16px;
   }
 
   input[type="file"] { display: none; }
@@ -219,34 +238,46 @@
     <div class="code-area">
       <div class="line-number" id="lineNum">01</div>
       <div class="lyric-wrapper">
-        <span class="lyric-text" id="lyricDisplay">กด "▶ เริ่มเล่น" ด้านล่างได้เลย</span><span class="cursor"></span>
-        <div class="reflection" id="reflectionDisplay">กด "▶ เริ่มเล่น" ด้านล่างได้เลย</div>
+        <span class="lyric-text" id="lyricDisplay">เลือกเพลง แล้วกด "⏱️ ตั้งจังหวะ" หรือ "▶ เริ่มเล่น"</span><span class="cursor"></span>
+        <div class="reflection" id="reflectionDisplay">เลือกเพลง แล้วกด "⏱️ ตั้งจังหวะ" หรือ "▶ เริ่มเล่น"</div>
       </div>
     </div>
   </div>
 
-  <div class="status-text" id="statusText">สถานะ: พร้อมใช้งาน (เลือกไฟล์เพลง หรือกดเริ่มเล่นได้ทันที)</div>
+  <div class="status-text" id="statusText">สถานะ: พร้อมใช้งาน</div>
 
   <div class="controls" id="controlBar">
     <label class="file-label">
       🎵 เลือกไฟล์เพลง / วิดีโอ
       <input type="file" id="audioUpload" accept="audio/*,video/*">
     </label>
+    <button type="button" id="syncBtn">⏱️ ตั้งจังหวะตามเสียง</button>
+    <button type="button" id="tapBtn">👆 แตะเมื่อขึ้นท่อนถัดไป</button>
     <button type="button" id="playBtn">▶ เริ่มเล่น</button>
     <button type="button" id="hideBtn">👁️ ซ่อนปุ่ม (ไว้อัดจอ)</button>
   </div>
 
 <script>
-  const lyricsData = [
-    { time: 0.3,  line: "01", text: "ยิ้มเธอละมุนจนหัวใจต้องหวั่นไหว", speed: 95 },
-    { time: 4.5,  line: "02", text: "สายตาละมุนอย่าจ้องกันนานได้ไหม", speed: 95 },
-    { time: 8.5,  line: "03", text: "มีคนตกหลุมรัก เพราะความน่ารัก", speed: 95 },
-    { time: 12.2, line: "04", text: "ไม่รู้จะต้องห้ามใจยังไง", speed: 100 },
-    { time: 16.0, line: "05", text: "เสียงที่ละมุนทำให้ใจยิ่งหวั่นไหว", speed: 95 },
-    { time: 20.0, line: "06", text: "อย่าให้หลงรักคุณไปมากเกินจะได้ไหม", speed: 90 },
-    { time: 24.0, line: "07", text: "โปรดเถอะเธออย่ายิ้ม อย่าทำแบบนั้น", speed: 95 },
-    { time: 28.0, line: "08", text: "อย่าให้ใจของฉันคิดไปไกล จนกลับใจไม่ได้เลย", speed: 85 }
+  // ข้อมูลเนื้อเพลง (ปรับ speed เป็น 65ms เพื่อให้พิมพ์ทันเสียงร้อง)
+  let lyricsData = [
+    { time: 0.5,  line: "01", text: "ยิ้มเธอละมุนจนหัวใจต้องหวั่นไหว", speed: 65 },
+    { time: 4.5,  line: "02", text: "สายตาละมุนอย่าจ้องกันนานได้ไหม", speed: 65 },
+    { time: 8.5,  line: "03", text: "มีคนตกหลุมรัก เพราะความน่ารัก", speed: 65 },
+    { time: 12.2, line: "04", text: "ไม่รู้จะต้องห้ามใจยังไง", speed: 70 },
+    { time: 16.0, line: "05", text: "เสียงที่ละมุนทำให้ใจยิ่งหวั่นไหว", speed: 65 },
+    { time: 20.0, line: "06", text: "อย่าให้หลงรักคุณไปมากเกินจะได้ไหม", speed: 60 },
+    { time: 24.0, line: "07", text: "โปรดเถอะเธออย่ายิ้ม อย่าทำแบบนั้น", speed: 65 },
+    { time: 28.0, line: "08", text: "อย่าให้ใจของฉันคิดไปไกล จนกลับใจไม่ได้เลย", speed: 55 }
   ];
+
+  // โหลดเวลาที่เคยตั้งไว้จากหน่วยความจำเครื่อง (ถ้ามี)
+  const savedTimes = localStorage.getItem("lamoon_times");
+  if (savedTimes) {
+    const parsed = JSON.parse(savedTimes);
+    parsed.forEach((t, idx) => {
+      if (lyricsData[idx]) lyricsData[idx].time = t;
+    });
+  }
 
   const lyricDisplay = document.getElementById("lyricDisplay");
   const reflectionDisplay = document.getElementById("reflectionDisplay");
@@ -254,6 +285,8 @@
   const statusText = document.getElementById("statusText");
   const audioUpload = document.getElementById("audioUpload");
   const playBtn = document.getElementById("playBtn");
+  const syncBtn = document.getElementById("syncBtn");
+  const tapBtn = document.getElementById("tapBtn");
   const hideBtn = document.getElementById("hideBtn");
 
   let player = new Audio();
@@ -262,6 +295,8 @@
   let typingInterval = null;
   let animFrame = null;
   let startTime = 0;
+  let isSyncMode = false;
+  let syncStep = 0;
 
   audioUpload.addEventListener("change", function(e) {
     const file = e.target.files[0];
@@ -290,13 +325,16 @@
     }, speed);
   }
 
-  function updateLoop() {
-    let elapsed = 0;
+  function getElapsed() {
     if (hasMedia && !player.paused) {
-      elapsed = player.currentTime;
-    } else {
-      elapsed = (performance.now() - startTime) / 1000;
+      return player.currentTime;
     }
+    return (performance.now() - startTime) / 1000;
+  }
+
+  function updateLoop() {
+    if (isSyncMode) return;
+    const elapsed = getElapsed();
 
     for (let i = 0; i < lyricsData.length; i++) {
       if (elapsed >= lyricsData[i].time && currentIndex < i) {
@@ -309,7 +347,57 @@
     animFrame = requestAnimationFrame(updateLoop);
   }
 
+  // โหมดจับจังหวะสดตามเสียงเพลง
+  syncBtn.addEventListener("click", function() {
+    if (!hasMedia) {
+      statusText.textContent = "กรุณากด '🎵 เลือกไฟล์เพลง / วิดีโอ' ก่อนตั้งจังหวะครับ";
+      return;
+    }
+
+    isSyncMode = true;
+    syncStep = 0;
+    cancelAnimationFrame(animFrame);
+    clearInterval(typingInterval);
+
+    player.currentTime = 0;
+    player.play();
+
+    syncBtn.style.display = "none";
+    playBtn.style.display = "none";
+    tapBtn.style.display = "inline-block";
+
+    lineNum.textContent = "00";
+    lyricDisplay.textContent = "เตรียมตัว... ท่อนแรก: " + lyricsData[0].text;
+    reflectionDisplay.textContent = "";
+    statusText.textContent = "ฟังเสียงร้อง แล้วกดปุ่มสีชมพูทุกครั้งที่ขึ้นท่อนใหม่ (0/" + lyricsData.length + ")";
+  });
+
+  tapBtn.addEventListener("click", function() {
+    if (!isSyncMode) return;
+
+    const currentSec = Number(player.currentTime.toFixed(2));
+    lyricsData[syncStep].time = currentSec;
+
+    lineNum.textContent = lyricsData[syncStep].line;
+    typeText(lyricsData[syncStep].text, lyricsData[syncStep].speed);
+
+    syncStep++;
+    statusText.textContent = "บันทึกท่อนที่ " + syncStep + "/" + lyricsData.length + " (" + currentSec + " วิ)";
+
+    if (syncStep >= lyricsData.length) {
+      localStorage.setItem("lamoon_times", JSON.stringify(lyricsData.map(item => item.time)));
+      isSyncMode = false;
+      tapBtn.style.display = "none";
+      syncBtn.style.display = "inline-block";
+      playBtn.style.display = "inline-block";
+      statusText.textContent = "✅ บันทึกจังหวะครบทุกท่อนแล้ว! กด '▶ เริ่มเล่น' เพื่อดูผลลัพธ์ได้เลย";
+    }
+  });
+
   playBtn.addEventListener("click", function() {
+    isSyncMode = false;
+    tapBtn.style.display = "none";
+    syncBtn.style.display = "inline-block";
     currentIndex = -1;
     cancelAnimationFrame(animFrame);
     clearInterval(typingInterval);
@@ -319,7 +407,7 @@
     if (hasMedia) {
       player.currentTime = 0;
       player.play().then(() => {
-        statusText.textContent = "กำลังเล่นเพลง...";
+        statusText.textContent = "กำลังเล่นเพลงตามจังหวะที่ตั้งไว้...";
         startTime = performance.now();
         animFrame = requestAnimationFrame(updateLoop);
       }).catch(() => {
