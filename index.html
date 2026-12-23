@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ละมุน - Lyrics Studio</title>
+<title>For You ♡</title>
 <link rel="preconnect" href="https://googleapis.com">
 <link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
@@ -22,7 +22,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 20px;
+    gap: 28px;
     padding: 20px;
     overflow: hidden;
     font-family: 'Prompt', sans-serif;
@@ -35,8 +35,8 @@
     background: rgba(24, 22, 36, 0.85);
     backdrop-filter: blur(12px);
     border-radius: 16px;
-    border: 1px solid rgba(255, 182, 193, 0.2);
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(216, 167, 255, 0.12);
+    border: 1px solid rgba(255, 182, 193, 0.25);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(255, 179, 198, 0.15);
     animation: floatWindow 6s ease-in-out infinite;
     overflow: hidden;
   }
@@ -98,11 +98,11 @@
   }
 
   .code-area {
-    padding: 42px 28px;
+    padding: 44px 28px;
     display: flex;
     align-items: center;
     gap: 20px;
-    min-height: 170px;
+    min-height: 175px;
   }
 
   .line-number {
@@ -156,57 +156,23 @@
     50% { opacity: 0.15; }
   }
 
-  .status-text {
-    font-size: 13px;
-    color: #a99ec9;
-    text-align: center;
-  }
-
-  .controls {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-    z-index: 10;
-  }
-
-  button, .file-label {
-    background: rgba(34, 30, 51, 0.9);
-    color: #f3e8ff;
-    border: 1px solid rgba(255, 179, 198, 0.4);
-    padding: 11px 18px;
-    border-radius: 25px;
+  button {
+    background: rgba(255, 179, 198, 0.15);
+    color: #ffd6e0;
+    border: 1px solid rgba(255, 179, 198, 0.5);
+    padding: 13px 30px;
+    border-radius: 30px;
     font-family: 'Prompt', sans-serif;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
-    transition: 0.2s;
+    box-shadow: 0 0 20px rgba(255, 179, 198, 0.2);
+    transition: 0.3s;
   }
 
-  button:hover, .file-label:hover {
+  button:hover {
     background: #ffb3c6;
     color: #1b1829;
   }
-
-  #syncBtn {
-    border-color: #9bf6ff;
-    color: #9bf6ff;
-  }
-  #syncBtn:hover {
-    background: #9bf6ff;
-    color: #1b1829;
-  }
-
-  #tapBtn {
-    display: none;
-    background: #ff8fa3;
-    color: #1b1829;
-    font-weight: 600;
-    border: none;
-    padding: 14px 28px;
-    font-size: 16px;
-  }
-
-  input[type="file"] { display: none; }
 
   @media (max-width: 600px) {
     .lyric-wrapper { font-size: 22px; }
@@ -224,42 +190,33 @@
         <span class="dot yellow"></span>
         <span class="dot green"></span>
       </div>
-      <div>lamoon.ts - Lyrics Studio</div>
+      <div>for_you.ts</div>
       <div style="width: 36px;"></div>
     </div>
 
     <div class="tabs">
       <div class="tab active"><span class="ts-badge">TS</span> lamoon.ts</div>
-      <div class="tab"><span class="ts-badge">TS</span> heartbeat.ts</div>
+      <div class="tab"><span class="ts-badge">TS</span> my_heart.ts</div>
     </div>
 
-    <div class="breadcrumb">src &gt; feelings &gt; fn fall_in_love</div>
+    <div class="breadcrumb">src &gt; feelings &gt; fn thinking_of_you</div>
 
     <div class="code-area">
       <div class="line-number" id="lineNum">01</div>
       <div class="lyric-wrapper">
-        <span class="lyric-text" id="lyricDisplay">เลือกเพลง แล้วกด "⏱️ ตั้งจังหวะ" หรือ "▶ เริ่มเล่น"</span><span class="cursor"></span>
-        <div class="reflection" id="reflectionDisplay">เลือกเพลง แล้วกด "⏱️ ตั้งจังหวะ" หรือ "▶ เริ่มเล่น"</div>
+        <span class="lyric-text" id="lyricDisplay">กดปุ่มด้านล่างเพื่อฟังเพลง ♡</span><span class="cursor"></span>
+        <div class="reflection" id="reflectionDisplay">กดปุ่มด้านล่างเพื่อฟังเพลง ♡</div>
       </div>
     </div>
   </div>
 
-  <div class="status-text" id="statusText">สถานะ: พร้อมใช้งาน</div>
-
-  <div class="controls" id="controlBar">
-    <label class="file-label">
-      🎵 เลือกไฟล์เพลง / วิดีโอ
-      <input type="file" id="audioUpload" accept="audio/*,video/*">
-    </label>
-    <button type="button" id="syncBtn">⏱️ ตั้งจังหวะตามเสียง</button>
-    <button type="button" id="tapBtn">👆 แตะเมื่อขึ้นท่อนถัดไป</button>
-    <button type="button" id="playBtn">▶ เริ่มเล่น</button>
-    <button type="button" id="hideBtn">👁️ ซ่อนปุ่ม (ไว้อัดจอ)</button>
-  </div>
+  <button type="button" id="playBtn">▶ กดเล่นเพลง</button>
 
 <script>
-  // ข้อมูลเนื้อเพลง (ปรับ speed เป็น 65ms เพื่อให้พิมพ์ทันเสียงร้อง)
-  let lyricsData = [
+  const player = new Audio("song.mp3");
+
+  // แก้ตัวเลขหลัง time: ให้ตรงกับวินาทีที่คนร้องขึ้นแต่ละท่อนในไฟล์ song.mp3 ของคุณ
+  const lyricsData = [
     { time: 0.5,  line: "01", text: "ยิ้มเธอละมุนจนหัวใจต้องหวั่นไหว", speed: 65 },
     { time: 4.5,  line: "02", text: "สายตาละมุนอย่าจ้องกันนานได้ไหม", speed: 65 },
     { time: 8.5,  line: "03", text: "มีคนตกหลุมรัก เพราะความน่ารัก", speed: 65 },
@@ -270,43 +227,14 @@
     { time: 28.0, line: "08", text: "อย่าให้ใจของฉันคิดไปไกล จนกลับใจไม่ได้เลย", speed: 55 }
   ];
 
-  // โหลดเวลาที่เคยตั้งไว้จากหน่วยความจำเครื่อง (ถ้ามี)
-  const savedTimes = localStorage.getItem("lamoon_times");
-  if (savedTimes) {
-    const parsed = JSON.parse(savedTimes);
-    parsed.forEach((t, idx) => {
-      if (lyricsData[idx]) lyricsData[idx].time = t;
-    });
-  }
-
   const lyricDisplay = document.getElementById("lyricDisplay");
   const reflectionDisplay = document.getElementById("reflectionDisplay");
   const lineNum = document.getElementById("lineNum");
-  const statusText = document.getElementById("statusText");
-  const audioUpload = document.getElementById("audioUpload");
   const playBtn = document.getElementById("playBtn");
-  const syncBtn = document.getElementById("syncBtn");
-  const tapBtn = document.getElementById("tapBtn");
-  const hideBtn = document.getElementById("hideBtn");
 
-  let player = new Audio();
-  let hasMedia = false;
   let currentIndex = -1;
   let typingInterval = null;
   let animFrame = null;
-  let startTime = 0;
-  let isSyncMode = false;
-  let syncStep = 0;
-
-  audioUpload.addEventListener("change", function(e) {
-    const file = e.target.files[0];
-    if (file) {
-      player.pause();
-      player = new Audio(URL.createObjectURL(file));
-      hasMedia = true;
-      statusText.textContent = "โหลดไฟล์สำเร็จ: " + file.name;
-    }
-  });
 
   function typeText(text, speed) {
     clearInterval(typingInterval);
@@ -325,16 +253,8 @@
     }, speed);
   }
 
-  function getElapsed() {
-    if (hasMedia && !player.paused) {
-      return player.currentTime;
-    }
-    return (performance.now() - startTime) / 1000;
-  }
-
   function updateLoop() {
-    if (isSyncMode) return;
-    const elapsed = getElapsed();
+    const elapsed = player.currentTime;
 
     for (let i = 0; i < lyricsData.length; i++) {
       if (elapsed >= lyricsData[i].time && currentIndex < i) {
@@ -344,98 +264,23 @@
       }
     }
 
-    animFrame = requestAnimationFrame(updateLoop);
+    if (!player.paused) {
+      animFrame = requestAnimationFrame(updateLoop);
+    }
   }
 
-  // โหมดจับจังหวะสดตามเสียงเพลง
-  syncBtn.addEventListener("click", function() {
-    if (!hasMedia) {
-      statusText.textContent = "กรุณากด '🎵 เลือกไฟล์เพลง / วิดีโอ' ก่อนตั้งจังหวะครับ";
-      return;
-    }
-
-    isSyncMode = true;
-    syncStep = 0;
-    cancelAnimationFrame(animFrame);
-    clearInterval(typingInterval);
-
-    player.currentTime = 0;
-    player.play();
-
-    syncBtn.style.display = "none";
-    playBtn.style.display = "none";
-    tapBtn.style.display = "inline-block";
-
-    lineNum.textContent = "00";
-    lyricDisplay.textContent = "เตรียมตัว... ท่อนแรก: " + lyricsData[0].text;
-    reflectionDisplay.textContent = "";
-    statusText.textContent = "ฟังเสียงร้อง แล้วกดปุ่มสีชมพูทุกครั้งที่ขึ้นท่อนใหม่ (0/" + lyricsData.length + ")";
-  });
-
-  tapBtn.addEventListener("click", function() {
-    if (!isSyncMode) return;
-
-    const currentSec = Number(player.currentTime.toFixed(2));
-    lyricsData[syncStep].time = currentSec;
-
-    lineNum.textContent = lyricsData[syncStep].line;
-    typeText(lyricsData[syncStep].text, lyricsData[syncStep].speed);
-
-    syncStep++;
-    statusText.textContent = "บันทึกท่อนที่ " + syncStep + "/" + lyricsData.length + " (" + currentSec + " วิ)";
-
-    if (syncStep >= lyricsData.length) {
-      localStorage.setItem("lamoon_times", JSON.stringify(lyricsData.map(item => item.time)));
-      isSyncMode = false;
-      tapBtn.style.display = "none";
-      syncBtn.style.display = "inline-block";
-      playBtn.style.display = "inline-block";
-      statusText.textContent = "✅ บันทึกจังหวะครบทุกท่อนแล้ว! กด '▶ เริ่มเล่น' เพื่อดูผลลัพธ์ได้เลย";
-    }
-  });
-
   playBtn.addEventListener("click", function() {
-    isSyncMode = false;
-    tapBtn.style.display = "none";
-    syncBtn.style.display = "inline-block";
     currentIndex = -1;
     cancelAnimationFrame(animFrame);
     clearInterval(typingInterval);
     lyricDisplay.textContent = "";
     reflectionDisplay.textContent = "";
 
-    if (hasMedia) {
-      player.currentTime = 0;
-      player.play().then(() => {
-        statusText.textContent = "กำลังเล่นเพลงตามจังหวะที่ตั้งไว้...";
-        startTime = performance.now();
-        animFrame = requestAnimationFrame(updateLoop);
-      }).catch(() => {
-        statusText.textContent = "กำลังรันเนื้อเพลง...";
-        hasMedia = false;
-        startTime = performance.now();
-        animFrame = requestAnimationFrame(updateLoop);
-      });
-    } else {
-      statusText.textContent = "กำลังแสดงตัวอย่างเนื้อเพลง...";
-      startTime = performance.now();
-      animFrame = requestAnimationFrame(updateLoop);
-    }
+    player.currentTime = 0;
+    player.play();
+    playBtn.textContent = "↻ เล่นอีกครั้ง";
+    animFrame = requestAnimationFrame(updateLoop);
   });
-
-  hideBtn.addEventListener("click", function(e) {
-    e.stopPropagation();
-    document.getElementById("controlBar").style.display = "none";
-    statusText.style.display = "none";
-    setTimeout(() => {
-      document.body.addEventListener("click", showControls, { once: true });
-    }, 300);
-  });
-
-  function showControls() {
-    document.getElementById("controlBar").style.display = "flex";
-    statusText.style.display = "block";
-  }
 </script>
 </body>
 </html>
