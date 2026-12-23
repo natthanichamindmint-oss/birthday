@@ -22,7 +22,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 28px;
+    gap: 32px;
     padding: 20px;
     overflow: hidden;
     font-family: 'Prompt', sans-serif;
@@ -30,7 +30,7 @@
     user-select: none;
   }
 
-  /* กล่องหน้าต่าง Code Editor เอียง 3D ชัดๆ แบบในคลิป */
+  /* กล่องหน้าต่าง Code Editor ที่ขยับเปลี่ยนมุมอัตโนมัติอย่างนุ่มนวล */
   .editor-window {
     width: 96%;
     max-width: 720px;
@@ -38,21 +38,11 @@
     backdrop-filter: blur(12px);
     border-radius: 16px;
     border: 1px solid rgba(255, 182, 193, 0.25);
-    box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 179, 198, 0.12);
+    box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 179, 198, 0.14);
     transform-style: preserve-3d;
-    transition: transform 0.15s ease-out;
-    animation: cameraFloat 8s ease-in-out infinite;
+    transform: rotateX(14deg) rotateY(-10deg) rotateZ(-4deg) scale(1);
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.9s ease;
     overflow: hidden;
-  }
-
-  /* มุมกล้องเอียงเฉียงขึ้นแบบในภาพ */
-  @keyframes cameraFloat {
-    0%, 100% { transform: rotateX(18deg) rotateY(-14deg) rotateZ(-6deg) translateY(0px); }
-    50% { transform: rotateX(14deg) rotateY(-8deg) rotateZ(-3deg) translateY(-10px); }
-  }
-
-  .editor-window.manual-tilt {
-    animation: none;
   }
 
   .title-bar {
@@ -106,7 +96,6 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   }
 
-  /* พื้นที่แสดงเนื้อเพลงแบบมีประวัติเลื่อนขึ้นด้านบน */
   .code-area {
     padding: 24px 24px 48px 24px;
     display: flex;
@@ -116,7 +105,6 @@
     position: relative;
   }
 
-  /* ไล่เฟดจางๆ ด้านบนเหมือนในคลิป */
   .code-area::before {
     content: "";
     position: absolute;
@@ -129,7 +117,6 @@
     pointer-events: none;
   }
 
-  /* บรรทัดเก่าที่เลื่อนขึ้นไปด้านบน */
   .history-list {
     display: flex;
     flex-direction: column;
@@ -142,7 +129,6 @@
     align-items: center;
     gap: 20px;
     opacity: 0.35;
-    transform: translateY(0);
     transition: all 0.4s ease;
   }
 
@@ -163,7 +149,6 @@
     color: #d8c8e8;
   }
 
-  /* บรรทัดปัจจุบัน (สว่าง + เรืองแสง + เงาสะท้อน) */
   .current-row {
     display: flex;
     align-items: center;
@@ -208,7 +193,6 @@
     animation: softBlink 0.9s ease-in-out infinite;
   }
 
-  /* เงาสะท้อนกลับหัวใต้บรรทัดปัจจุบัน */
   .reflection {
     position: absolute;
     top: 100%;
@@ -277,10 +261,8 @@
     <div class="breadcrumb">src &gt; feelings &gt; fn thinking_of_you</div>
 
     <div class="code-area">
-      <!-- พื้นที่เก็บท่อนเก่าที่เลื่อนขึ้น -->
       <div class="history-list" id="historyList"></div>
 
-      <!-- บรรทัดปัจจุบัน -->
       <div class="current-row">
         <div class="line-number" id="lineNum">01</div>
         <div class="lyric-wrapper">
@@ -297,6 +279,22 @@
   const player = new Audio("song.mp3");
   const editorWindow = document.getElementById("editorWindow");
   const historyList = document.getElementById("historyList");
+  const lyricDisplay = document.getElementById("lyricDisplay");
+  const reflectionDisplay = document.getElementById("reflectionDisplay");
+  const lineNum = document.getElementById("lineNum");
+  const playBtn = document.getElementById("playBtn");
+
+  // มุมเอียง 3 มิติ 8 แบบ ที่จะสลับเปลี่ยนอัตโนมัติทุกครั้งที่ขึ้นท่อนใหม่
+  const cameraAngles = [
+    "rotateX(16deg) rotateY(-12deg) rotateZ(-5deg) scale(1.02)",
+    "rotateX(12deg) rotateY(10deg) rotateZ(4deg) scale(1.03)",
+    "rotateX(18deg) rotateY(-8deg) rotateZ(-3deg) scale(1.01)",
+    "rotateX(10deg) rotateY(12deg) rotateZ(5deg) scale(1.04)",
+    "rotateX(16deg) rotateY(-14deg) rotateZ(-6deg) scale(1.02)",
+    "rotateX(14deg) rotateY(8deg) rotateZ(3deg) scale(1.03)",
+    "rotateX(19deg) rotateY(-10deg) rotateZ(-4deg) scale(1.02)",
+    "rotateX(8deg) rotateY(0deg) rotateZ(0deg) scale(1.05)"
+  ];
 
   const lyricsData = [
     { time: 0.0,  line: "01", text: "ยิ้มเธอละมุนจนหัวใจต้องหวั่นไหว", speed: 65 },
@@ -309,58 +307,9 @@
     { time: 30.8, line: "08", text: "อย่าให้ใจของฉันคิดไปไกล จนกลับใจไม่ได้เลย", speed: 55 }
   ];
 
-  const lyricDisplay = document.getElementById("lyricDisplay");
-  const reflectionDisplay = document.getElementById("reflectionDisplay");
-  const lineNum = document.getElementById("lineNum");
-  const playBtn = document.getElementById("playBtn");
-
   let currentIndex = -1;
   let typingInterval = null;
   let animFrame = null;
-  let resetTiltTimer = null;
-
-  // ระบบเอียง 3 มิติตามนิ้วลาก / เมาส์ / เอียงมือถือ
-  function applyTilt(x, y) {
-    clearTimeout(resetTiltTimer);
-    editorWindow.classList.add("manual-tilt");
-    editorWindow.style.transform = `rotateX(${y}deg) rotateY(${x}deg) rotateZ(${x * -0.35}deg)`;
-  }
-
-  function resetTilt() {
-    resetTiltTimer = setTimeout(() => {
-      editorWindow.style.transform = "";
-      editorWindow.classList.remove("manual-tilt");
-    }, 800);
-  }
-
-  document.addEventListener("touchmove", (e) => {
-    const touch = e.touches[0];
-    const centerX = window.innerWidth / 2;
-    const centerY = window.innerHeight / 2;
-    const rotateY = ((touch.clientX - centerX) / centerX) * 22;
-    const rotateX = ((centerY - touch.clientY) / centerY) * 22;
-    applyTilt(rotateY, rotateX);
-  }, { passive: true });
-
-  document.addEventListener("touchend", resetTilt);
-
-  document.addEventListener("mousemove", (e) => {
-    const centerX = window.innerWidth / 2;
-    const centerY = window.innerHeight / 2;
-    const rotateY = ((e.clientX - centerX) / centerX) * 20;
-    const rotateX = ((centerY - e.clientY) / centerY) * 20;
-    applyTilt(rotateY, rotateX);
-  });
-
-  document.addEventListener("mouseleave", resetTilt);
-
-  window.addEventListener("deviceorientation", (e) => {
-    if (e.gamma !== null && e.beta !== null) {
-      const rotateY = Math.max(-22, Math.min(22, e.gamma * 0.5));
-      const rotateX = Math.max(-22, Math.min(22, (e.beta - 45) * 0.4));
-      applyTilt(rotateY, rotateX);
-    }
-  });
 
   function pushToHistory(prevLine, prevText) {
     const row = document.createElement("div");
@@ -375,7 +324,7 @@
     reflectionDisplay.textContent = "";
     let i = 0;
 
-    typingInterval = setInterval(() => {
+    typingInterval = setInterval(function() {
       if (i < text.length) {
         lyricDisplay.textContent += text.charAt(i);
         reflectionDisplay.textContent += text.charAt(i);
@@ -396,6 +345,9 @@
         }
         currentIndex = i;
         lineNum.textContent = lyricsData[i].line;
+        
+        // สั่งให้กล่องโค้ดเอียงเปลี่ยนมุมอัตโนมัติตามท่อนร้อง
+        editorWindow.style.transform = cameraAngles[i % cameraAngles.length];
         typeText(lyricsData[i].text, lyricsData[i].speed);
       }
     }
@@ -412,10 +364,6 @@
     clearInterval(typingInterval);
     lyricDisplay.textContent = "";
     reflectionDisplay.textContent = "";
-
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-      DeviceOrientationEvent.requestPermission().catch(() => {});
-    }
 
     player.currentTime = 0;
     player.play();
